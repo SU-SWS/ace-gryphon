@@ -7,10 +7,10 @@
 # drush/drush.yml), and the hotfix tag is pushed to the git-url in
 # drush/drush.yml. Nothing is deployed.
 #
-# Secrets, mapped below to the names the shared workflow expects:
-#   SSH_KEY                 Push access to the Acquia git repository.
-#   ACQUIA_APP_KEY,         Cloud Platform API key and secret, to find what
-#   ACQUIA_APP_SECRET       the prod environment runs.
+# Secrets (repository or organization):
+#   ACQUIA_SSH_PRIVATE_KEY  Push access to the Acquia git repository.
+#   ACQUIA_API_KEY,         Cloud Platform API key and secret, to find what
+#   ACQUIA_API_SECRET       the prod environment runs.
 #   STANFORD_ENCRYPT        Passed to the site's settings.
 #   CONFIG_PR_TOKEN         Optional. Opens caw_profile and stanford_profile
 #                           pull requests when database updates change their
@@ -59,11 +59,4 @@ jobs:
       prod-ref: ${{ inputs.prod-ref || '' }}
       scope: ${{ inputs.scope || 'drupal' }}
       dry-run: ${{ inputs.dry-run || false }}
-    secrets:
-      ACQUIA_SSH_PRIVATE_KEY: ${{ secrets.SSH_KEY }}
-      ACQUIA_API_KEY: ${{ secrets.ACQUIA_APP_KEY }}
-      ACQUIA_API_SECRET: ${{ secrets.ACQUIA_APP_SECRET }}
-      STANFORD_ENCRYPT: ${{ secrets.STANFORD_ENCRYPT }}
-      CONFIG_PR_TOKEN: ${{ secrets.CONFIG_PR_TOKEN }}
-      SLACK_BOT_TOKEN: ${{ secrets.SLACK_BOT_TOKEN }}
-      SLACK_WEBHOOK_URL: ${{ secrets.SLACK_WEBHOOK_URL }}
+    secrets: inherit
