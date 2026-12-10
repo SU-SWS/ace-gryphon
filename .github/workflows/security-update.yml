@@ -1,0 +1,69 @@
+# Production security update.
+#
+# Builds security hotfixes of what production runs, using the shared workflow
+# in SU-SWS/stanford-caravan (its README and workflow header describe the
+# process). Gryphon runs on Cloud Platform, so the production tag comes from
+# the Cloud Platform API (the application is command.sws.options.app-id in
+# drush/drush.yml), and the hotfix tag is pushed to the git-url in
+# drush/drush.yml. Nothing is deployed.
+#
+# Secrets, mapped below to the names the shared workflow expects:
+#   SSH_KEY                 Push access to the Acquia git repository.
+#   ACQUIA_APP_KEY,         Cloud Platform API key and secret, to find what
+#   ACQUIA_APP_SECRET       the prod environment runs.
+#   STANFORD_ENCRYPT        Passed to the site's settings.
+#   CONFIG_PR_TOKEN         Optional. Opens caw_profile and stanford_profile
+#                           pull requests when database updates change their
+#                           config/sync (cardinalatwork and default use one
+#                           each).
+#   SLACK_BOT_TOKEN         Optional. With the SLACK_CHANNEL variable, posts a
+#                           summary with the details in its thread.
+#   SLACK_WEBHOOK_URL       Optional. Used without a bot token, or if posting
+#                           with it fails.
+
+name: Production security update
+
+on:
+  schedule:
+    # Wednesday evening, after Drupal security releases.
+    - cron: '0 22 * * 3'
+  workflow_dispatch:
+    inputs:
+      prod-ref:
+        description: 'Acquia tag to audit (e.g. 2026-10-30_7.1.5). Leave empty to ask Acquia what production runs.'
+        required: false
+        default: ''
+      scope:
+        description: 'Which vulnerable packages to update.'
+        type: choice
+        options: [drupal, all]
+        default: drupal
+      dry-run:
+        description: 'Build the artifact but push nothing.'
+        type: boolean
+        default: false
+
+# Pushes security/* branches and refs/security/* to this repository, and
+# opens pull requests here for config committed in this repository.
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  security-update:
+    # Keep the ref here and caravan-ref below the same.
+    uses: SU-SWS/stanford-caravan/.github/workflows/security-update.yml@12.x
+    with:
+      caravan-ref: 12.x
+      ref-source: cloud
+      prod-ref: ${{ inputs.prod-ref || '' }}
+      scope: ${{ inputs.scope || 'drupal' }}
+      dry-run: ${{ inputs.dry-run || false }}
+    secrets:
+      ACQUIA_SSH_PRIVATE_KEY: ${{ secrets.SSH_KEY }}
+      ACQUIA_API_KEY: ${{ secrets.ACQUIA_APP_KEY }}
+      ACQUIA_API_SECRET: ${{ secrets.ACQUIA_APP_SECRET }}
+      STANFORD_ENCRYPT: ${{ secrets.STANFORD_ENCRYPT }}
+      CONFIG_PR_TOKEN: ${{ secrets.CONFIG_PR_TOKEN }}
+      SLACK_BOT_TOKEN: ${{ secrets.SLACK_BOT_TOKEN }}
+      SLACK_WEBHOOK_URL: ${{ secrets.SLACK_WEBHOOK_URL }}
