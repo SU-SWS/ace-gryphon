@@ -10,8 +10,8 @@ jobs:
       image: pookmish/drupal8ci:php8.4
       options: '--network-alias drupal8ci'
     env:
-      ACQUIA_APP_KEY: ${{secrets.ACQUIA_APP_KEY}}
-      ACQUIA_APP_SECRET: ${{secrets.ACQUIA_APP_SECRET}}
+      ACQUIA_API_KEY: ${{secrets.ACQUIA_API_KEY}}
+      ACQUIA_API_SECRET: ${{secrets.ACQUIA_API_SECRET}}
     steps:
       - uses: actions/checkout@v7
       - name: Restore Cache
@@ -30,7 +30,7 @@ jobs:
       - name: Delete old database backups
         run: |
           composer install -n &&
-          drush sws:acquia:clean-databases --app-id=a840b27a-157c-4831-867a-56763306d293 --app-key="$ACQUIA_APP_KEY" --app-secret="$ACQUIA_APP_SECRET"
+          drush sws:acquia:clean-databases --app-id=a840b27a-157c-4831-867a-56763306d293 --app-key="$ACQUIA_API_KEY" --app-secret="$ACQUIA_API_SECRET"
   git-cleanup:
     name: Clean up unused git branches & tags
     runs-on: ubuntu-latest
@@ -38,13 +38,13 @@ jobs:
       image: pookmish/drupal8ci:php8.4
       options: '--network-alias drupal8ci'
     env:
-      ACQUIA_APP_KEY: ${{secrets.ACQUIA_APP_KEY}}
-      ACQUIA_APP_SECRET: ${{secrets.ACQUIA_APP_SECRET}}
+      ACQUIA_API_KEY: ${{secrets.ACQUIA_API_KEY}}
+      ACQUIA_API_SECRET: ${{secrets.ACQUIA_API_SECRET}}
     steps:
       - name: Install SSH key
         uses: shimataro/ssh-key-action@v2
         with:
-          key: ${{ secrets.SSH_KEY }}
+          key: ${{ secrets.ACQUIA_SSH_PRIVATE_KEY }}
           name: id_rsa
           known_hosts: ${{ secrets.KNOWN_HOSTS }}
           if_key_exists: fail
@@ -66,4 +66,4 @@ jobs:
         run: |
           ssh-keyscan -t rsa svn-23450.prod.hosting.acquia.com >> /root/.ssh/known_hosts &&
           composer install -n &&
-          drush sws:acquia:clean-git --app-id=a840b27a-157c-4831-867a-56763306d293 --app-key="$ACQUIA_APP_KEY" --app-secret="$ACQUIA_APP_SECRET" -n
+          drush sws:acquia:clean-git --app-id=a840b27a-157c-4831-867a-56763306d293 --app-key="$ACQUIA_API_KEY" --app-secret="$ACQUIA_API_SECRET" -n
